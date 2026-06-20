@@ -1,0 +1,83 @@
+<!-- pages/index/index.wxml - 首页 -->
+<view class="page-wrapper">
+
+  <!-- 顶部 -->
+  <view class="header-area">
+    <view class="logo-circle">
+      <text class="logo-icon">📸</text>
+    </view>
+    <text class="title">回忆发现</text>
+    <text class="subtitle">翻开相册，找回被你遗忘的精彩瞬间</text>
+  </view>
+
+  <!-- 展示方式选择 -->
+  <view class="mode-section">
+    <text class="section-label">选择展示方式</text>
+    <view class="mode-list">
+      <view
+        class="mode-item {{displayMode === 'normal' ? 'mode-active' : ''}}"
+        data-mode="normal"
+        bindtap="onSetMode"
+      >
+        <text class="mode-icon">🖼️</text>
+        <text class="mode-name">直接展示</text>
+        <text class="mode-desc">照片直接清晰呈现</text>
+      </view>
+      <view
+        class="mode-item {{displayMode === 'mosaic' ? 'mode-active' : ''}}"
+        data-mode="mosaic"
+        bindtap="onSetMode"
+      >
+        <text class="mode-icon">🧩</text>
+        <text class="mode-name">马赛克渐清</text>
+        <text class="mode-desc">模糊渐清晰，慢慢浮现</text>
+      </view>
+      <view
+        class="mode-item {{displayMode === 'scratch' ? 'mode-active' : ''}}"
+        data-mode="scratch"
+        bindtap="onSetMode"
+      >
+        <text class="mode-icon">🎨</text>
+        <text class="mode-name">刮刮乐</text>
+        <text class="mode-desc">手指刮开涂层，揭晓回忆</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作区 -->
+  <view class="action-area">
+    <button class="btn-import" bindtap="onImport" hover-class="btn-import-hover">
+      <text class="btn-import-icon">📤</text>
+      <text class="btn-import-text">从相册载入照片</text>
+    </button>
+
+    <view class="continuous-hint" wx:if="{{isContinuousMode}}">
+      <text class="continuous-dot">⏳</text>
+      <text class="continuous-text">请在相册中选择照片...</text>
+    </view>
+
+    <view class="count-badge" wx:if="{{hasImages}}">
+      <text class="count-text">已载入 {{imageCount}} 张回忆</text>
+    </view>
+
+    <button
+      class="btn-start {{hasImages ? '' : 'btn-start-disabled'}}"
+      wx:if="{{hasImages}}"
+      bindtap="onStart"
+      hover-class="btn-start-hover"
+    >
+      <text class="btn-start-text">✨ 开始回忆之旅</text>
+    </button>
+
+    <view class="divider-line" wx:if="{{hasImages}}"></view>
+
+    <view class="clear-btn" wx:if="{{hasImages}}" bindtap="onClear" hover-class="clear-btn-hover">
+      <text class="clear-text">🗑️ 清空所有照片</text>
+    </view>
+
+    <view class="tips-box">
+      <text class="tips-text">💡 从相册挑选老照片（支持一次全选），每次随机展示一张。载入越多，惊喜越多 ✨</text>
+    </view>
+  </view>
+
+</view>

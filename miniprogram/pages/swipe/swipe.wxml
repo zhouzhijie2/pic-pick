@@ -1,0 +1,122 @@
+<!-- pages/swipe/swipe.wxml - 回忆发现页 -->
+<view class="swipe-page">
+
+  <!-- ===== 图片容器 ===== -->
+  <view
+    class="image-container"
+    bindtap="onTapImage"
+  >
+
+    <!-- 正常模式 & 马赛克模式 -->
+    <block wx:if="{{displayMode === 'normal' || displayMode === 'mosaic'}}">
+      <view
+        class="image-touch-area"
+        bindtouchstart="onTouchStart"
+        bindtouchend="onTouchEnd"
+      >
+        <image
+          wx:if="{{currentSrc}}"
+          class="reveal-image"
+          src="{{currentSrc}}"
+          mode="widthFix"
+          style="{{displayMode === 'mosaic' ? 'filter: blur(' + blurRadius + 'px);' : ''}} transition: filter 0.3s ease;"
+          bindload="onImageLoad"
+          binderror="onImageError"
+          show-menu-by-longpress="{{true}}"
+        />
+      </view>
+    </block>
+
+    <!-- 刮刮乐模式 -->
+    <block wx:if="{{displayMode === 'scratch'}}">
+      <view class="scratch-container">
+        <image
+          wx:if="{{currentSrc}}"
+          class="reveal-image"
+          src="{{currentSrc}}"
+          mode="widthFix"
+          bindload="onImageLoad"
+          binderror="onImageError"
+          show-menu-by-longpress="{{true}}"
+        />
+        <!-- 刮刮乐涂层 -->
+        <canvas
+          type="2d"
+          id="scratchCanvas"
+          class="scratch-canvas {{scratchRevealed ? 'scratch-hidden' : ''}}"
+          bindtouchstart="onScratchStart"
+          bindtouchmove="onScratchMove"
+          bindtouchend="onScratchEnd"
+          catchtap="onScratchTap"
+        />
+        <!-- 刮开进度 -->
+        <view class="scratch-progress" wx:if="{{!scratchRevealed}}">
+          <view class="scratch-progress-bar" style="width: {{scratchProgress}}%;"></view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 加载中 -->
+    <view class="loading-placeholder" wx:if="{{!imageLoaded && !imageError && currentSrc}}">
+      <text class="loading-text">回忆加载中...</text>
+    </view>
+
+    <!-- 加载失败 -->
+    <view class="error-view" wx:if="{{imageError}}">
+      <text class="error-text">这张回忆暂时打不开 🥺</text>
+      <view class="next-btn-mini" bindtap="onNext">换一张 →</view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-view" wx:if="{{!currentSrc && !hasImages}}">
+      <text class="empty-text">还没有照片</text>
+    </view>
+  </view>
+
+  <!-- ===== 顶部栏 ===== -->
+  <view class="top-bar {{isFullScreen ? 'top-hidden' : ''}}">
+    <view class="back-btn" bindtap="onBack">
+      <text class="back-label">← 返回</text>
+    </view>
+    <view class="center-info" wx:if="{{hasImages && imageLoaded}}">
+      <text class="photo-date" wx:if="{{photoDate}}">{{photoDate}}</text>
+      <text class="photo-count">{{totalCount}} 张回忆</text>
+    </view>
+    <view class="mode-badge" wx:if="{{imageLoaded}}">
+      <text class="mode-badge-text">
+        {{displayMode === 'normal' ? '🖼️' : displayMode === 'mosaic' ? '🧩' : '🎨'}}
+      </text>
+    </view>
+  </view>
+
+  <!-- ===== 底部操作栏 ===== -->
+  <view class="bottom-bar {{isFullScreen ? 'bottom-hidden' : ''}}">
+
+    <!-- 正常模式提示 -->
+    <view class="hints" wx:if="{{displayMode === 'normal' && imageLoaded}}">
+      <view class="hint-item"><text>👆 点击 → 下一张</text></view>
+      <view class="hint-item"><text>⬇ 下滑 → 保存到相册</text></view>
+      <view class="hint-item"><text>⟳ 随机出片</text></view>
+    </view>
+
+    <!-- 马赛克模式提示 -->
+    <view class="hints" wx:if="{{displayMode === 'mosaic' && imageLoaded}}">
+      <view class="hint-item"><text>👆 点击 → 模糊减淡</text></view>
+      <view class="hint-item"><text>⬆ 上滑 → 变清晰</text></view>
+      <view class="hint-item"><text>⬇ 下滑 → 变模糊（调皮）</text></view>
+    </view>
+
+    <!-- 刮刮乐模式提示 -->
+    <view class="hints" wx:if="{{displayMode === 'scratch' && imageLoaded && !scratchRevealed}}">
+      <view class="hint-item"><text>👆 刮开涂层 → 揭晓回忆</text></view>
+      <view class="hint-item"><text>⚡ 点击涂层 → 快速揭晓</text></view>
+    </view>
+
+    <view class="hints" wx:if="{{displayMode === 'scratch' && scratchRevealed}}">
+      <view class="hint-item"><text>👆 点击已揭晓的照片 → 下一张</text></view>
+      <view class="hint-item"><text>⬇ 下滑 → 保存到相册</text></view>
+    </view>
+
+  </view>
+
+</view>
